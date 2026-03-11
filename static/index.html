@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProTrader | Webull-Style Futures & Options</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="pro-mode">
+    <div class="pro-grid">
+        <!-- Top Navigation / Ticker Tape -->
+        <header class="ticker-tape">
+            <div class="tape-item" id="tape-ES">/ES: 0.00 (0.00%)</div>
+            <div class="tape-item" id="tape-NQ">/NQ: 0.00 (0.00%)</div>
+            <div class="tape-item" id="tape-CL">/CL: 0.00 (0.00%)</div>
+            <div class="user-stats">
+                <span>Net Worth: <strong id="net-worth">$0.00</strong></span>
+                <span>Day P&L: <strong id="day-pnl">$0.00</strong></span>
+            </div>
+        </header>
+
+        <!-- Sidebar: Market Watch -->
+        <aside class="market-watch">
+            <div class="panel-header">Market Watch</div>
+            <ul id="watchlist">
+                <li onclick="selectTicker('/ES')" class="active">/ES (S&P 500)</li>
+                <li onclick="selectTicker('/NQ')">/NQ (Nasdaq)</li>
+                <li onclick="selectTicker('/CL')">/CL (Crude Oil)</li>
+            </ul>
+        </aside>
+
+        <!-- Center: Chart & Chain -->
+        <main class="trading-floor">
+            <div class="chart-panel">
+                <div class="panel-header">
+                    <span id="active-ticker">/ES</span> - 1 Min Simulation
+                </div>
+                <canvas id="mainChart"></canvas>
+            </div>
+
+            <div class="chain-panel">
+                <div class="panel-header">Option Chain (30 Days Expiry)</div>
+                <table class="option-table">
+                    <thead>
+                        <tr>
+                            <th>Call Bid/Ask</th>
+                            <th>Delta</th>
+                            <th>Gamma</th>
+                            <th>Strike</th>
+                            <th>Vega</th>
+                            <th>Theta</th>
+                            <th>Put Bid/Ask</th>
+                        </tr>
+                    </thead>
+                    <tbody id="chain-body">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <!-- Right: Order & Pit Boss -->
+        <section class="execution-panel">
+            <div class="panel-header">Order Entry</div>
+            <div class="order-type-tabs">
+                <button class="active">Limit</button>
+                <button>Market</button>
+            </div>
+            
+            <div class="order-form">
+                <label>Side</label>
+                <div class="side-toggle">
+                    <button id="buy-side" class="buy active" onclick="setSide('buy')">Buy</button>
+                    <button id="sell-side" class="sell" onclick="setSide('sell')">Sell</button>
+                </div>
+                
+                <label>Instrument</label>
+                <select id="asset-type-select">
+                    <option value="future">Futures Contract</option>
+                    <option value="call">Call Option</option>
+                    <option value="put">Put Option</option>
+                </select>
+
+                <label>Qty</label>
+                <input type="number" id="order-qty" value="1">
+
+                <label>Strike</label>
+                <input type="number" id="order-strike" placeholder="Auto-fills from chain">
+
+                <button class="btn-execute" onclick="placeOrder()">Place Trade</button>
+            </div>
+
+            <div class="pit-boss">
+                <div class="panel-header">Pit Boss Assistant</div>
+                <div id="tutorial-msg" class="msg-box">Loading tutorial...</div>
+                <button class="btn-sm" onclick="nextTutorial()">Next Instruction</button>
+            </div>
+        </section>
+
+        <!-- Bottom: Portfolio & Logs -->
+        <footer class="portfolio-panel">
+            <div class="tabs">
+                <button class="active">Positions</button>
+                <button>Orders</button>
+                <button>History</button>
+                <button onclick="stepSim()" class="btn-step">NEXT MARKET STEP</button>
+                <button onclick="triggerCrisis()" class="btn-crisis">TRIGGER CRISIS</button>
+            </div>
+            <div class="data-table-container">
+                <table class="portfolio-table">
+                    <thead>
+                        <tr>
+                            <th>Ticker</th>
+                            <th>Type</th>
+                            <th>Qty</th>
+                            <th>Entry</th>
+                            <th>Current</th>
+                            <th>P&L</th>
+                        </tr>
+                    </thead>
+                    <tbody id="positions-body">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modals & Toasts -->
+    <div id="toast" class="toast">Trade Executed Successfully</div>
+
+    <script src="script.js"></script>
+</body>
+</html>
